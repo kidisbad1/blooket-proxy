@@ -5,20 +5,27 @@ import cors from "cors";
 const app = express();
 app.use(cors());
 
-app.get("/fetch", async (req, res) => {
-  const id = req.query.id;
-  if (!id) return res.status(400).send("Missing ID");
+// Root check (optional)
+app.get("/", (req, res) => {
+  res.send("✅ Blooket Proxy is running!");
+});
+
+// Actual proxy endpoint
+app.get("/proxy", async (req, res) => {
+  const { id } = req.query;
+
+  if (!id) return res.status(400).send("Missing id parameter");
 
   try {
-    const response = await fetch(`https://fb.blooket.com/c/firebase/id?id=${id}`, {
-      headers: { "User-Agent": "Mozilla/5.0" }
-    });
+    const targetUrl = `https://fb.blooket.com/c/firebase/id?id=${id}`;
+    const response = await fetch(targetUrl);
     const text = await response.text();
-    res.status(response.status).send(text);
+    res.status(200).send(text);
   } catch (err) {
-    res.status(500).send("Error fetching data");
+    console.error("Proxy error:", err);
+    res.status(500).send("Proxy failed");
   }
 });
 
-const port = process.env.PORT || 10000;
-app.listen(port, () => console.log(`Proxy running on port ${port}`));
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, () => console.log(`✅ Proxy server running on port ${PORT}`));
